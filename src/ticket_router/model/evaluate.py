@@ -64,6 +64,7 @@ def plot_confusion(
     ConfusionMatrixDisplay(confusion_matrix=np.asarray(confusion), display_labels=labels).plot(
         ax=ax, xticks_rotation=45, colorbar=False, cmap="Blues"
     )
+    plt.setp(ax.get_xticklabels(), ha="right", rotation_mode="anchor")
     ax.set_title(title)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
