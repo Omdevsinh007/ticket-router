@@ -44,25 +44,24 @@ engineering practice (tests, Docker, CI) in one small, honest, reproducible repo
 | M4 API (health, route) | ✅ merged |
 | M5 UI + Docker + CI | ✅ merged. The stack was verified locally: `/health` returned 200 and the UI returned 200. |
 | Final code review fixes (I1–I4) | ✅ committed on `feature/m6-results` |
-| M6 Results (full index, benchmark, README numbers, release) | ⏳ in progress |
+| M6 Results (full index, benchmark, README numbers, release) | ✅ released as `v0.1.0` on `main` |
 
 **First real results** (test split, 4,731 tickets):
 - Queue macro-F1 **0.532** vs. baseline 0.045
 - Priority macro-F1 **0.612** vs. baseline 0.195
-- Precision@5 and latency are not measured yet.
+- Retrieval precision@5 (same queue) **0.460**
+- API latency p50 **67 ms**, p95 **111 ms** (200 sequential requests, laptop CPU, Docker)
 
 **Why queue F1 is "only" 0.53:** the confusion matrix (`reports/confusion_queue.png`) shows
 *Technical Support*, *IT Support*, *Product Support* and *Customer Service* overlapping
 heavily. The data is synthetic and these queues use the same vocabulary. Small, distinct
 queues (Billing, HR, Service Outages) score much better.
 
-**Remaining steps:**
-1. Finish indexing, which writes `retrieval.precision_at_5` into `reports/metrics.json`.
-2. `python scripts/train.py` again, so the metadata records the prepare parameters.
-3. Start the stack and run `python scripts/bench.py`, which writes the latency.
-4. Fill the README results table and copy the confusion PNG to `docs/img/`.
-5. Merge `feature/m6-results` into `development`, then `development` into `main`. Tag `v0.1.0`
-   and push.
+**Remaining (yours, optional):**
+- Record a demo GIF of the UI to `docs/img/demo.gif`.
+- Fill `docs/RESUME_BULLETS.md` and `docs/LINKEDIN_POST.md` from the numbers above.
+- Check the GitHub **Actions** tab to confirm CI is green (the repo is private, so I could not
+  check it). A Linux run of the same steps passed locally.
 
 ---
 

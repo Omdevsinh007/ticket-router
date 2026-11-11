@@ -17,17 +17,27 @@ flowchart LR
 ```
 
 Full diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Spec: [docs/SPEC.md](docs/SPEC.md).
+Owner's manual (how everything works and how to change it): [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Results
 
-Filled from `reports/metrics.json` after a real run. No invented numbers.
+From `reports/metrics.json` (run on 2026-11-11). Test split: 4,731 held-out English tickets
+(23,654 total after deduplication, stratified 80/20 split, seed 42).
 
 | Metric | Model | Baseline (most frequent) |
 |---|---|---|
-| Queue macro-F1 | – | – |
-| Priority macro-F1 | – | – |
-| Retrieval precision@5 (same queue) | – | n/a |
-| API p95 latency (local CPU) | – | n/a |
+| Queue macro-F1 (10 classes) | **0.532** | 0.045 |
+| Queue accuracy | 0.523 | – |
+| Priority macro-F1 (3 classes) | **0.612** | 0.195 |
+| Priority accuracy | 0.621 | – |
+| Retrieval precision@5 (same queue, 18,923 indexed train tickets) | **0.460** | n/a |
+| API latency, 200 sequential requests, top_k=5 (laptop CPU, Docker) | p50 **67 ms** · p95 **111 ms** | n/a |
+
+Most queue errors are between *Technical Support*, *IT Support*, *Product Support* and
+*Customer Service*. These queues share most of their vocabulary in this dataset. Distinct
+queues such as Billing, HR and Service Outages score much higher.
+
+![Queue confusion matrix](docs/img/confusion_queue.png)
 
 ## Quick start
 
@@ -55,5 +65,5 @@ uv run python -m pytest -k clean_text   # one task's tests (task IDs in test doc
 ## Data and license
 
 Dataset: [Tobi-Bueck/customer-support-tickets](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets)
-(CC BY-NC 4.0, non-commercial), English rows only. The data appears to be synthetic. The data is
+by Tobias Bueck (CC BY-NC 4.0, non-commercial), English rows only. The data appears to be synthetic. The data is
 downloaded at a pinned revision and never committed.
