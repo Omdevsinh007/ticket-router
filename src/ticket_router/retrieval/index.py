@@ -9,10 +9,17 @@ from ticket_router.retrieval.embed import Embedder
 PAYLOAD_FIELDS = ("subject", "body", "answer", "queue", "priority", "type")
 
 
-def ensure_collection(client: QdrantClient, name: str, dim: int) -> bool:
-    """Create a cosine collection of size ``dim`` if missing. Returns True if created."""
+def ensure_collection(client: QdrantClient, name: str, dim: int, recreate: bool = False) -> bool:
+    """Create a cosine collection of size ``dim``. Returns True if (re)created.
+
+    An existing collection is dropped first when ``recreate`` is set (removes stale points from
+    an earlier split) or when its vector size differs from ``dim`` (embedding model changed).
+    """
     if client.collection_exists(name):
-        return False
+        size = client.get_collection(name).config.params.vectors.size
+        if not recreate and size == dim:
+            return False
+        client.delete_collection(name)
     client.create_collection(name, vectors_config=VectorParams(size=dim, distance=Distance.COSINE))
     return True
 

@@ -9,11 +9,10 @@ import platform
 import time
 from datetime import UTC, datetime
 
-import pandas as pd
 import sklearn
 
 from ticket_router.config import get_settings
-from ticket_router.data.preprocess import prepare
+from ticket_router.data.preprocess import load_or_prepare
 from ticket_router.model.evaluate import (
     evaluate_baseline,
     evaluate_model,
@@ -25,10 +24,7 @@ from ticket_router.model.train import TARGETS, save_models, train_models
 
 def main() -> None:
     s = get_settings()
-    if s.processed_path.exists():
-        df = pd.read_pickle(s.processed_path)
-    else:
-        df = prepare(s)
+    df = load_or_prepare(s)
     train, test = df[df["split"] == "train"], df[df["split"] == "test"]
     print(f"rows: {len(df)} (train {len(train)}, test {len(test)})")
 
@@ -57,8 +53,7 @@ def main() -> None:
         "rows": len(df),
         "train_rows": len(train),
         "test_rows": len(test),
-        "revision": s.hf_revision,
-        "sample_size": s.sample_size,
+        **df.attrs["prepare"],
     }
     write_metrics(metrics, s.reports_dir / "metrics.json")
     save_models(

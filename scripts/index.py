@@ -26,7 +26,7 @@ def main() -> None:
     client = QdrantClient(url=s.qdrant_url, api_key=api_key, timeout=60)
     embedder = FastEmbedEmbedder(s.embedding_model, s.embedding_dim, s.embedding_cache_dir)
 
-    created = ensure_collection(client, s.collection_name, s.embedding_dim)
+    created = ensure_collection(client, s.collection_name, s.embedding_dim, recreate=True)
     print(f"collection '{s.collection_name}' {'created' if created else 'exists'}")
 
     start = time.perf_counter()

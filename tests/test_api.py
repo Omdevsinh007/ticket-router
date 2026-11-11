@@ -164,3 +164,45 @@ def test_body_preview_truncated_to_200(qdrant, sample_csv):
     previews = [h["body_preview"] for h in r.json()["similar_tickets"]]
     assert all(len(p) <= 200 for p in previews)
     assert any(len(p) == 200 for p in previews)
+
+
+# --- review fixes -------------------------------------------------------------
+
+
+def test_route_collection_missing_gives_neutral_warning():
+    """T4.2 (review I3): qdrant up but collection missing -> 200, [] and a neutral warning."""
+    empty = QdrantClient(":memory:")
+    r = make_client(FakePredictor(), empty).post("/tickets/route", json=BODY)
+    assert r.status_code == 200
+    assert r.json()["similar_tickets"] == []
+    assert r.json()["warnings"] == ["Similar-ticket search is unavailable."]
+
+
+def test_health_collection_missing():
+    """T4.1 (review I3): health reports a missing collection as degraded."""
+    r = make_client(FakePredictor(), QdrantClient(":memory:")).get("/health")
+    assert r.json()["status"] == "degraded"
+    assert r.json()["qdrant"] == "missing_collection"
+
+
+@pytest.fixture
+def offline_lifespan(monkeypatch):
+    """Real lifespan, but with the offline embedder and an in-memory Qdrant."""
+    from ticket_router.api import main
+
+    monkeypatch.setattr(main, "FastEmbedEmbedder", lambda *a, **k: HashingEmbedder())
+    monkeypatch.setattr(main, "QdrantClient", lambda *a, **k: QdrantClient(":memory:"))
+
+
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_startup_without_usable_models(tmp_path, offline_lifespan, corrupt):
+    """T4.1 (review I4): app starts with missing or corrupt model files; health 200, route 503."""
+    if corrupt:
+        (tmp_path / "queue.joblib").write_bytes(b"not a model")
+        (tmp_path / "priority.joblib").write_bytes(b"not a model")
+    app = create_app(Settings(_env_file=None, models_dir=tmp_path))
+    with TestClient(app) as c:
+        r = c.get("/health")
+        assert r.status_code == 200
+        assert r.json()["models_loaded"] is False
+        assert c.post("/tickets/route", json=BODY).status_code == 503

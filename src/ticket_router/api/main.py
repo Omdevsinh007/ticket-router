@@ -25,6 +25,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except ModelsNotFoundError as exc:
             log.warning("%s", exc)
             app.state.predictor = None
+        except Exception:
+            log.exception("could not load models from %s", settings.models_dir)
+            app.state.predictor = None
         app.state.embedder = FastEmbedEmbedder(
             settings.embedding_model, settings.embedding_dim, settings.embedding_cache_dir
         )
