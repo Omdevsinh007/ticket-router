@@ -144,7 +144,8 @@ The split is stratified by `queue`, with `test_size = 0.2` and `random_state = 4
 { "status": "ok", "models_loaded": true, "qdrant": "ok", "version": "0.1.0" }
 ```
 
-`status` is `"degraded"` when the models are missing or Qdrant is unreachable. The endpoint
+`qdrant` is `"ok"`, `"unavailable"` (not reachable) or `"missing_collection"` (run `make index`).
+`status` is `"degraded"` when the models are missing or `qdrant` is not `"ok"`. The endpoint
 returns 200 in every case, so container health checks only test liveness.
 
 ### `POST /tickets/route`

@@ -99,3 +99,22 @@ def test_precision_at_k_range_and_value(indexed, embedder, df):
     """T3.3: precision@k on the fixture test split is in [0, 1] and >= 0.5 with the fake."""
     p = precision_at_k(indexed, embedder, df[df["split"] == "test"], COLLECTION, k=5)
     assert 0.5 <= p <= 1.0
+
+
+# --- review fixes -------------------------------------------------------------
+
+
+def test_ensure_collection_recreate_drops_stale_points(qdrant, embedder, df):
+    """T3.2 (review I1): recreate=True starts from an empty collection."""
+    ensure_collection(qdrant, COLLECTION, embedder.dim)
+    index_tickets(qdrant, embedder, df, COLLECTION)
+    assert ensure_collection(qdrant, COLLECTION, embedder.dim, recreate=True) is True
+    assert qdrant.count(COLLECTION, exact=True).count == 0
+
+
+def test_ensure_collection_dim_mismatch_recreates(qdrant):
+    """T3.2 (review I1): an existing collection with another vector size is rebuilt."""
+    ensure_collection(qdrant, COLLECTION, 8)
+    assert ensure_collection(qdrant, COLLECTION, 384) is True
+    info = qdrant.get_collection(COLLECTION)
+    assert info.config.params.vectors.size == 384

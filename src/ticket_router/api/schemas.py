@@ -53,5 +53,5 @@ class RouteResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: Literal["ok", "degraded"]
     models_loaded: bool
-    qdrant: Literal["ok", "unavailable"]
+    qdrant: Literal["ok", "unavailable", "missing_collection"]
     version: str

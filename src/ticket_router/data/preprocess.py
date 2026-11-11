@@ -43,6 +43,26 @@ def split_data(df: pd.DataFrame, test_size: float, random_state: int) -> pd.Data
     return out
 
 
+def _prepare_params(settings: Settings) -> dict:
+    return {
+        "files": list(settings.hf_filenames),
+        "revision": settings.hf_revision,
+        "language": settings.language,
+        "sample_size": settings.sample_size,
+        "random_state": settings.random_state,
+        "test_size": settings.test_size,
+    }
+
+
+def load_or_prepare(settings: Settings) -> pd.DataFrame:
+    """Reuse the processed file only if it was built with the current settings."""
+    if settings.processed_path.exists():
+        df = pd.read_pickle(settings.processed_path)
+        if df.attrs.get("prepare") == _prepare_params(settings):
+            return df
+    return prepare(settings)
+
+
 def prepare(settings: Settings) -> pd.DataFrame:
     """Load raw CSVs, build text, split, and write ``settings.processed_path`` (pandas pickle)."""
     df = load_tickets(
@@ -52,6 +72,7 @@ def prepare(settings: Settings) -> pd.DataFrame:
         random_state=settings.random_state,
     )
     df = split_data(add_text_column(df), settings.test_size, settings.random_state)
+    df.attrs["prepare"] = _prepare_params(settings)
     settings.processed_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_pickle(settings.processed_path)
     return df

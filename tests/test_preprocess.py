@@ -55,3 +55,35 @@ def test_split_is_stratified_and_deterministic(sample_csv):
         assert a.loc[a["split"] == part, "queue"].nunique() == 3
     pd.testing.assert_series_equal(a["split"], b["split"])
     assert (a["split"] == "test").sum() == 6  # ceil(27 * 0.2)
+
+
+def _fixture_settings(sample_csv, tmp_path, **kw):
+    from ticket_router.config import Settings
+
+    return Settings(
+        _env_file=None,
+        raw_dir=sample_csv.parent,
+        hf_filenames=[sample_csv.name],
+        processed_path=tmp_path / "tickets.pkl",
+        **kw,
+    )
+
+
+def test_prepare_records_params(sample_csv, tmp_path):
+    """T1.2 (review I2): the processed file remembers how it was made."""
+    from ticket_router.data.preprocess import load_or_prepare, prepare
+
+    prepare(_fixture_settings(sample_csv, tmp_path, sample_size=12))
+    df = load_or_prepare(_fixture_settings(sample_csv, tmp_path, sample_size=12))
+    assert df.attrs["prepare"]["sample_size"] == 12
+    assert len(df) == 12
+
+
+def test_load_or_prepare_reprepares_on_param_change(sample_csv, tmp_path):
+    """T1.2 (review I2): a stale processed file (other params) is rebuilt, not reused."""
+    from ticket_router.data.preprocess import load_or_prepare, prepare
+
+    prepare(_fixture_settings(sample_csv, tmp_path, sample_size=12))
+    df = load_or_prepare(_fixture_settings(sample_csv, tmp_path))
+    assert len(df) == 27
+    assert df.attrs["prepare"]["sample_size"] is None

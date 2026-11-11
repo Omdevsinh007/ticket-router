@@ -33,10 +33,10 @@ SettingsDep = Annotated[Settings, Depends(deps.get_settings)]
 
 
 @router.get("/health", response_model=HealthResponse, tags=["ops"])
-def health(predictor: PredictorDep, qdrant: QdrantDep) -> HealthResponse:
+def health(predictor: PredictorDep, qdrant: QdrantDep, settings: SettingsDep) -> HealthResponse:
     try:
-        qdrant.get_collections()
-        qdrant_status = "ok"
+        exists = qdrant.collection_exists(settings.collection_name)
+        qdrant_status = "ok" if exists else "missing_collection"
     except Exception:
         qdrant_status = "unavailable"
     models_loaded = predictor is not None
@@ -91,7 +91,7 @@ def route_ticket(
         similar = [_to_similar(h) for h in hits]
     except Exception as exc:
         log.warning("similar-ticket search failed: %s", exc)
-        warnings.append("Similar-ticket search is unavailable (vector database not reachable).")
+        warnings.append("Similar-ticket search is unavailable.")
 
     return RouteResponse(
         queue=LabelPrediction(**vars(preds["queue"])),
