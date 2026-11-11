@@ -1,0 +1,31 @@
+subject,body,answer,type,queue,priority,language,version,tag_1
+Charged twice,I was charged twice for my monthly subscription invoice. Please refund the duplicate payment.,We have refunded the duplicate payment to your card.,Incident,Billing and Payments,high,en,400,Billing
+Invoice copy needed,Could you send me a copy of my last invoice for the annual plan payment?,The invoice has been sent to your billing email.,Request,Billing and Payments,low,en,400,Billing
+,My credit card payment failed and the invoice still shows unpaid. Please check the billing.,Please retry the payment; the invoice is now reopened.,Problem,Billing and Payments,medium,en,400,Payment
+Refund status,I requested a refund for the cancelled subscription two weeks ago and the payment is not back yet.,Your refund was processed and will arrive in 3-5 days.,Request,Billing and Payments,medium,en,400,Refund
+Wrong amount billed,The invoice amount is higher than my plan price. Why was I billed extra on my card?,An extra seat was billed; we credited the difference.,Incident,Billing and Payments,high,en,400,Billing
+Update payment method,I want to change the credit card used for subscription payments and future invoices.,You can update the card under Billing settings.,Change,Billing and Payments,low,en,400,Payment
+VAT on invoice,Please add our VAT number to the invoice and reissue the billing document.,The invoice was reissued with your VAT number.,Request,Billing and Payments,low,en,400,Billing
+Double payment,The payment was taken twice from my bank account for one invoice. I need a refund.,We reversed the second payment.,Incident,Billing and Payments,high,en,400,Refund
+,Subscription renewal charged my card but the plan was cancelled. Please refund this payment.,The renewal charge has been refunded.,Problem,Billing and Payments,medium,en,400,Refund
+Rechnung doppelt,Meine Rechnung wurde zweimal bezahlt. Bitte erstatten Sie die Zahlung.,Die Zahlung wurde erstattet.,Incident,Billing and Payments,high,de,400,Billing
+Server crash,The application server crashes with an error after the latest software update. Logs attached.,Please roll back to version 2.3 while we patch the bug.,Incident,Technical Support,high,en,400,Bug
+Login error,I cannot log in to the software; the login page shows error 500 after I enter my password.,We fixed the authentication service error.,Incident,Technical Support,high,en,400,Login
+API timeout,Our integration gets timeout errors from the API endpoint since this morning. See https://status.example.com for details.,The API latency issue is resolved.,Problem,Technical Support,high,en,400,API
+,The mobile app freezes on startup after installing the update. Reinstalling did not fix the bug.,A hotfix for the startup freeze is available.,Problem,Technical Support,medium,en,400,Bug
+Database connection,The software cannot connect to the database server and shows a connection refused error.,Check the firewall rule for port 5432.,Incident,Technical Support,medium,en,400,Database
+Sync not working,Data sync between the desktop software and the cloud stopped working with an error code.,Clear the local cache and restart the sync service.,Problem,Technical Support,medium,en,400,Sync
+Feature broken after update,The export feature throws an exception after the update. Contact me at dev@example.com.,The export bug is fixed in version 2.4.1.,Incident,Technical Support,medium,en,400,Bug
+Slow performance,The software is very slow and the server CPU is at 100 percent after the update.,We optimised the background job causing the load.,Problem,Technical Support,low,en,400,Performance
+Install error,The installer fails with an error about a missing library during software installation.,Install the runtime package first and retry.,Problem,Technical Support,low,en,400,Install
+Fehler beim Login,Die Software zeigt einen Fehler beim Login. Bitte helfen Sie.,Wir haben den Fehler behoben.,Incident,Technical Support,high,de,400,Login
+Vacation request,I would like to request vacation leave for next month. Who approves employee leave requests?,Your manager approves leave in the HR portal.,Request,Human Resources,low,en,400,Leave
+Payslip question,My payslip shows the wrong number of overtime hours. Can HR correct my salary statement?,HR corrected your payslip; see the updated salary statement.,Problem,Human Resources,medium,en,400,Payroll
+Onboarding documents,Which onboarding documents does a new employee need to submit to HR before the first day?,Please submit your ID and signed contract to HR.,Request,Human Resources,low,en,400,Onboarding
+Benefits enrollment,How do I enroll in the employee health insurance benefits plan?,Enrollment is open in the HR benefits portal.,Request,Human Resources,low,en,400,Benefits
+Sick leave,I am sick today and need to report sick leave. What is the HR procedure for employees?,Report sick leave to your manager and HR the same day.,Request,Human Resources,medium,en,400,Leave
+Contract change,I want to change my employment contract from full time to part time hours.,HR will prepare a contract amendment.,Change,Human Resources,medium,en,400,Contract
+Salary not received,My salary for this month was not paid. Please ask HR payroll to check urgently.,Payroll sent your salary today.,Incident,Human Resources,high,en,400,Payroll
+Training budget,Is there an employee training budget and how do I apply through HR?,Each employee has a yearly training budget; apply via HR.,Request,Human Resources,low,en,400,Training
+Harassment report,I need to report a workplace harassment issue to HR confidentially.,An HR partner will contact you confidentially today.,Incident,Human Resources,high,en,400,Compliance
+Empty ticket,,,Request,Human Resources,low,en,400,Other

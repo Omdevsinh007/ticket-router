@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.superpowers
+.pytest_cache
+.ruff_cache
+.cache
+**/__pycache__
+data
+models
+reports
+tests
+notebooks
+docs
+.env
+.env.*
