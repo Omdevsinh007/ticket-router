@@ -1,0 +1,4 @@
+subject,body,answer,type,queue,priority,language,tag_1
+Charged twice again,I WAS CHARGED TWICE FOR MY MONTHLY SUBSCRIPTION INVOICE. PLEASE REFUND THE DUPLICATE PAYMENT.,Duplicate of an earlier ticket.,Incident,Billing and Payments,high,en,Billing
+Password reset,The password reset email never arrives and I get a login error in the software.,We resent the reset link and fixed the mail error.,Incident,Technical Support,medium,en,Login
+Parental leave,How many weeks of parental leave can an employee take according to HR policy?,Employees can take up to 16 weeks; see the HR policy.,Request,Human Resources,low,en,Leave
