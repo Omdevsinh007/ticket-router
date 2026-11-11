@@ -64,7 +64,7 @@ classes are imbalanced, so **macro-F1** is the headline metric.
 
 English priority counts: medium 6618, high 6346, low 3374.
 
-### 3.2 Processed schema (`data/processed/tickets.parquet`)
+### 3.2 Processed schema (`data/processed/tickets.pkl`)
 
 | Column | Type | Rule |
 |---|---|---|

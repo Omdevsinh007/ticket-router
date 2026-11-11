@@ -49,7 +49,7 @@
 **Files:** create `pyproject.toml`, `uv.lock`, `.gitignore`, `.env.example`, `Makefile`, `README.md` (skeleton), `src/ticket_router/__init__.py`, `src/ticket_router/config.py`, all package `__init__.py` files, `data/raw/.gitkeep`, `data/processed/.gitkeep`, `models/.gitkeep`, `reports/.gitkeep`, `tests/conftest.py`, `tests/fixtures/tickets_sample.csv`, `tests/test_config.py`.
 
 **Interfaces — Produces:**
-- `Settings(BaseSettings)` with fields: `raw_dir: Path = "data/raw"`, `processed_path: Path = "data/processed/tickets.parquet"`, `models_dir: Path = "models"`, `reports_dir: Path = "reports"`, `hf_repo_id`, `hf_filenames: list[str]`, `hf_revision` (values from Global Constraints), property `raw_paths -> list[Path]`, `language: str = "en"`, `sample_size: int | None = None`, `random_state: int = 42`, `test_size: float = 0.2`, `qdrant_url: str = "http://localhost:6333"`, `qdrant_api_key: SecretStr | None = None`, `collection_name: str = "tickets"`, `embedding_model: str = "BAAI/bge-small-en-v1.5"`, `embedding_dim: int = 384`, `api_url: str = "http://localhost:8000"`. Env prefix `TR_`, reads `.env`.
+- `Settings(BaseSettings)` with fields: `raw_dir: Path = "data/raw"`, `processed_path: Path = "data/processed/tickets.pkl"`, `models_dir: Path = "models"`, `reports_dir: Path = "reports"`, `hf_repo_id`, `hf_filenames: list[str]`, `hf_revision` (values from Global Constraints), property `raw_paths -> list[Path]`, `language: str = "en"`, `sample_size: int | None = None`, `random_state: int = 42`, `test_size: float = 0.2`, `qdrant_url: str = "http://localhost:6333"`, `qdrant_api_key: SecretStr | None = None`, `collection_name: str = "tickets"`, `embedding_model: str = "BAAI/bge-small-en-v1.5"`, `embedding_dim: int = 384`, `api_url: str = "http://localhost:8000"`. Env prefix `TR_`, reads `.env`.
 - `get_settings() -> Settings` (cached with `lru_cache`).
 - Fixture `sample_df` (pytest): the 30-row hand-written CSV `tests/fixtures/tickets_sample.csv` with the raw columns. It has 3 queues (`Billing and Payments`, `Technical Support`, `Human Resources`) with 10 rows each, priorities mixed, 3 empty subjects, 2 German rows, and 1 row with an empty body. The rows are written by hand, not copied from the dataset.
 
@@ -102,13 +102,13 @@
 - `build_text(subject: str, body: str) -> str`: `clean_text(f"{subject}\n{body}")` when there is a subject, else `clean_text(body)`.
 - `add_text_column(df) -> pd.DataFrame`
 - `split_data(df, test_size: float, random_state: int) -> pd.DataFrame` adds `split` ∈ {`train`, `test`}, stratified by `queue`.
-- `prepare(settings) -> pd.DataFrame` runs load, text and split, then writes `settings.processed_path` (parquet).
+- `prepare(settings) -> pd.DataFrame` runs load, text and split, then writes `settings.processed_path` (pandas pickle).
 
 **Tests:** `test_clean_text_replaces_url_and_email`, `test_clean_text_collapses_whitespace`, `test_clean_text_keeps_non_ascii` (`"Grüße Café"` → `"grüße café"`), `test_clean_text_is_idempotent`, `test_build_text_empty_subject` (equal to `clean_text(body)`), `test_split_is_stratified_and_deterministic` (every queue is present in both splits, and two calls give identical splits).
 
 - [ ] Write the tests, see them FAIL, implement, see them PASS. Commit: `feat(data): text cleaning and stratified split`. Merge M1 and push.
 
-**Definition of done:** `make prepare` writes the parquet file with a ~80/20 split. **Learning note:** regex cleaning, why to stratify, data leakage.
+**Definition of done:** `make prepare` writes the processed pickle with a ~80/20 split. **Learning note:** regex cleaning, why to stratify, data leakage.
 
 ---
 
@@ -154,7 +154,7 @@
 - `@dataclass(frozen=True) Prediction(label: str, confidence: float)`
 - `class ModelsNotFoundError(FileNotFoundError)`
 - `Predictor(models: dict[str, Pipeline])`, with `Predictor.from_dir(models_dir: Path) -> Predictor` (raises `ModelsNotFoundError`) and `predict(text: str) -> dict[str, Prediction]`. The input is cleaned with `clean_text`, and the confidence is the highest `predict_proba` value.
-- `scripts/train.py`: `prepare` (if the parquet file is missing), then `train_models`, `save_models`, evaluation on the test split for each target plus the baseline, `write_metrics` to `reports/metrics.json`, and the PNGs.
+- `scripts/train.py`: `prepare` (if the processed pickle is missing), then `train_models`, `save_models`, evaluation on the test split for each target plus the baseline, `write_metrics` to `reports/metrics.json`, and the PNGs.
 
 **Tests:** `test_predict_returns_both_targets`, `test_confidence_in_unit_interval`, `test_from_dir_missing_raises`, `test_predict_roundtrip_after_save` (`tmp_path`).
 
@@ -188,7 +188,7 @@
 **Interfaces — Produces:**
 - `ensure_collection(client: QdrantClient, name: str, dim: int) -> bool` (True if created), with `VectorParams(size=dim, distance=Distance.COSINE)`.
 - `index_tickets(client, embedder: Embedder, df: pd.DataFrame, collection: str, batch_size: int = 256) -> int` upserts `PointStruct(id=ticket_id, vector, payload={subject, body, answer, queue, priority, type})` and returns the count.
-- `scripts/index.py`: loads the parquet file, keeps the train split, runs `ensure_collection` and then `index_tickets` with a progress print.
+- `scripts/index.py`: loads the processed pickle, keeps the train split, runs `ensure_collection` and then `index_tickets` with a progress print.
 - A pytest fixture `qdrant` → `QdrantClient(":memory:")`.
 
 **Tests:** `test_ensure_collection_creates_once`, `test_index_upserts_all_rows` (`client.count(...).count == len(df)`), `test_index_is_idempotent`, `test_payload_fields_present`.

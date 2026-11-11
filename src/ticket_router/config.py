@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # Data
     raw_dir: Path = Path("data/raw")
-    processed_path: Path = Path("data/processed/tickets.parquet")
+    processed_path: Path = Path("data/processed/tickets.pkl")
     models_dir: Path = Path("models")
     reports_dir: Path = Path("reports")
     hf_repo_id: str = "Tobi-Bueck/customer-support-tickets"

@@ -28,7 +28,7 @@ flowchart LR
 flowchart TD
     HF[Hugging Face dataset<br/>pinned commit] -->|scripts/download_data.py| RAW[data/raw/tickets.csv]
     RAW -->|data.load.load_tickets| DF[validated DataFrame, en only]
-    DF -->|data.preprocess| PROC[data/processed/tickets.parquet<br/>text + split]
+    DF -->|data.preprocess| PROC[data/processed/tickets.pkl<br/>text + split]
     PROC -->|model.train| M[models/queue.joblib<br/>models/priority.joblib]
     PROC -->|model.evaluate| R[reports/metrics.json<br/>confusion_*.png]
     M --> R
