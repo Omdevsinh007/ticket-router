@@ -14,8 +14,12 @@ class Embedder(Protocol):
 class FastEmbedEmbedder:
     """fastembed (ONNX, CPU) wrapper. The model is downloaded/loaded on first use."""
 
-    def __init__(self, model_name: str, dim: int, cache_dir: str | None = None):
+    def __init__(
+        self, model_name: str, dim: int, cache_dir: str | None = None, batch_size: int = 16
+    ):
         self.model_name = model_name
+        # small batches = less padding to the longest text in the batch (measured ~1.7x faster)
+        self.batch_size = batch_size
         self.dim = dim
         self.cache_dir = cache_dir
         self._model = None
@@ -28,4 +32,4 @@ class FastEmbedEmbedder:
         return self._model
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        return [vec.tolist() for vec in self._load().embed(list(texts))]
+        return [vec.tolist() for vec in self._load().embed(list(texts), batch_size=self.batch_size)]
